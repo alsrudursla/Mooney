@@ -75,3 +75,15 @@ resilience4j:
         waitDurationInOpenState: 10s                       # OPEN 상태로 10초 대기 후 HALF_OPEN으로 자동 전환
         permittedNumberOfCallsInHalfOpenState: 3           # HALF_OPEN에서 3건 시험 통과하면 CLOSED 복구
         automaticTransitionFromOpenToHalfOpenEnabled: true # 트래픽 없어도 10초 뒤 자동 HALF_OPEN 전환
+
+#GitHub
+github:
+  token: ${GITHUB_TOKEN}
+  owner: ${GITHUB_OWNER}
+  repo: ${GITHUB_REPO}
+
+#Gemini API
+gemini:
+  api:
+    key: ${GEMINI_API_KEY}
+    url: ${GEMINI_API_URL}
