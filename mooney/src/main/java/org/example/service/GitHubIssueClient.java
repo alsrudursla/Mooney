@@ -4,9 +4,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
@@ -26,8 +28,15 @@ public class GitHubIssueClient {
             @Value("${github.repo}") String repo) {
         this.owner = owner;
         this.repo = repo;
+
+        // 외부 API 응답 지연 시 스레드 무한 대기 방지 (연결 3초, 응답 5초)
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofSeconds(3));
+        factory.setReadTimeout(Duration.ofSeconds(5));
+
         // 모든 GitHub API 요청에 인증 토큰과 API 버전을 기본 헤더로 고정
         this.restClient = RestClient.builder()
+                .requestFactory(factory)
                 .baseUrl("https://api.github.com")
                 .defaultHeader("Authorization", "Bearer " + token)
                 .defaultHeader("Accept", "application/vnd.github+json")
