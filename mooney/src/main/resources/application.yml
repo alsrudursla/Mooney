@@ -27,6 +27,11 @@ spring:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      # Kafka 브로커 장애 시 기본 60초 대기하지 않고 2초 만에 실패로 판정 (서킷 브레이커 빠른 감지용)
+      properties:
+        max.block.ms: 2000
+        request.timeout.ms: 2000
+        delivery.timeout.ms: 3000
     consumer:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
@@ -48,6 +53,7 @@ logging:
   #  name: logs/app.log
   level:
     org.hibernate.engine.jdbc.batch.internal: debug
+    org.apache.kafka: error
   #  org.hibernate.SQL: debug
 
 kis:
@@ -58,3 +64,14 @@ kis:
 
 websocket:
   enabled: ${WEBSOCKET_ENABLED:false} # 기본 비활성화, 필요한 환경에서만 활성화
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      kafkaCB:
+        slidingWindowSize: 10                              # 최근 10건의 요청 결과를 기준으로 실패율 계산
+        minimumNumberOfCalls: 5                            # 최소 5건 이상 호출된 후부터 실패율 판정 시작
+        failureRateThreshold: 50                           # 실패율 50% 이상이면 서킷 OPEN (차단 시작)
+        waitDurationInOpenState: 10s                       # OPEN 상태로 10초 대기 후 HALF_OPEN으로 자동 전환
+        permittedNumberOfCallsInHalfOpenState: 3           # HALF_OPEN에서 3건 시험 통과하면 CLOSED 복구
+        automaticTransitionFromOpenToHalfOpenEnabled: true # 트래픽 없어도 10초 뒤 자동 HALF_OPEN 전환
